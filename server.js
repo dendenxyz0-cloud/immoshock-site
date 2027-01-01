@@ -1,9 +1,11 @@
 const http = require("http");
+const https = require("https");
 const fs = require("fs");
 const path = require("path");
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
+const UPSTREAM = "https://immortal-tools-h5tnbm.freebuff.site";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -22,18 +24,10 @@ const ROUTES = {
   "/": "index.html",
   "/index.html": "index.html",
   "/tools": "tools.html",
-  "/refresher": "refresher.html",
+  "/favicon.svg": "favicon.svg",
 };
 
-function sendJSON(res, status, obj) {
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store",
-  });
-  res.end(JSON.stringify(obj));
-}
-
-function readJSON(req, limit = 1024 * 1024) {
+function readRawBody(req, limit = 10 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
@@ -46,97 +40,80 @@ function readJSON(req, limit = 1024 * 1024) {
       }
       chunks.push(chunk);
     });
-    req.on("end", () => {
-      const buf = Buffer.concat(chunks);
-      resolve(buf.length ? JSON.parse(buf.toString("utf8")) : {});
-    });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
     req.on("error", reject);
   });
 }
 
-const server = http.createServer(async (req, res) => {
+function proxyApi(req, res, targetPath) {
+  const targetUrl = new URL(targetPath, UPSTREAM);
+  const headers = { ...req.headers, host: targetUrl.host };
+  delete headers["content-length"];
+
+  readRawBody(req)
+    .then((body) => {
+      if (body.length) headers["content-length"] = Buffer.byteLength(body);
+      const upstreamReq = https.request(
+        targetUrl,
+        { method: req.method, headers },
+        (upstreamRes) => {
+          const outHeaders = { ...upstreamRes.headers };
+          delete outHeaders["content-security-policy"];
+          res.writeHead(upstreamRes.statusCode || 502, outHeaders);
+          upstreamRes.pipe(res);
+        }
+      );
+      upstreamReq.on("error", (err) => {
+        res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message || "Upstream error" }));
+      });
+      if (body.length) upstreamReq.write(body);
+      upstreamReq.end();
+    })
+    .catch((err) => {
+      res.writeHead(413, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    });
+}
+
+const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url, `http://localhost:${PORT}`);
   const pathname = urlObj.pathname;
 
-  try {
-    if (pathname === "/.__zcode/zcode-site.js") {
-      res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8" });
-      res.end("/* local mirror */\n");
-      return;
-    }
+  if (pathname === "/.__zcode/zcode-site.js") {
+    res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8" });
+    res.end("/* local mirror */\n");
+    return;
+  }
 
-    if (req.method === "POST" && pathname === "/api/refresh") {
-      const body = await readJSON(req);
-      const cookie = String(body.cookie || "").trim();
-      if (!cookie) {
-        return sendJSON(res, 400, { success: false, message: "Please provide a cookie." });
-      }
-      return sendJSON(res, 200, {
-        success: true,
-        message: "Local preview mode — simulated refresh completed.",
-        data: {
-          username: "guest",
-          displayName: "Guest",
-          userId: "10000001",
-          loggedOutAll: Boolean(body.logout_all),
-          oldSessionExpired: body.logout_all ? "yes" : "no",
-          sessionsRemaining: body.logout_all ? 1 : 2,
-          isDifferent: true,
-          cookie: cookie + "_LOCAL_PREVIEW",
-          fullAccount: body.show_info
-            ? {
-                robux: 0,
-                pendingRobux: 0,
-                rap: 0,
-                limiteds: 0,
-                credit: 0,
-                creditCurrency: "$",
-                spent1y: 0,
-                hasPremium: false,
-                premiumTier: "None",
-                hasRobloxPlus: false,
-                ageBracket: "13+",
-                ageVerified: "Not verified",
-                emailDisplay: "Local Preview",
-                has2FA: "DISABLED",
-                voiceChat: false,
-                voiceVerified: false,
-                ageDays: 365,
-                gameVisits: 0,
-                hasBilling: false,
-                deathspeaker: false,
-                deathwalker: false,
-                headless: false,
-                valkyrie: false,
-              }
-            : null,
-        },
-      });
-    }
+  if (pathname.startsWith("/api/")) {
+    proxyApi(req, res, urlObj.pathname + urlObj.search);
+    return;
+  }
 
-    if (req.method === "GET" && ROUTES[pathname]) {
-      const filePath = path.join(ROOT, ROUTES[pathname]);
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+  if (req.method === "GET" && ROUTES[pathname]) {
+    const filePath = path.join(ROOT, ROUTES[pathname]);
+    if (fs.existsSync(filePath)) {
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
       fs.createReadStream(filePath).pipe(res);
       return;
     }
-
-    if (req.method === "GET" && pathname.startsWith("/assets/")) {
-      const safeRel = path.normalize(pathname).replace(/^(\.\.[/\\])+/, "");
-      const filePath = path.join(ROOT, safeRel);
-      if (filePath.startsWith(path.join(ROOT, "assets")) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-        const ext = path.extname(filePath).toLowerCase();
-        res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
-        fs.createReadStream(filePath).pipe(res);
-        return;
-      }
-    }
-
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Not found");
-  } catch (err) {
-    sendJSON(res, 500, { ok: false, error: err.message || "Server error" });
   }
+
+  if (req.method === "GET" && pathname.startsWith("/assets/")) {
+    const safeRel = path.normalize(pathname).replace(/^(\.\.[/\\])+/, "");
+    const filePath = path.join(ROOT, safeRel);
+    if (filePath.startsWith(path.join(ROOT, "assets")) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+      fs.createReadStream(filePath).pipe(res);
+      return;
+    }
+  }
+
+  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+  res.end("Not found");
 });
 
 server.listen(PORT, "0.0.0.0", () => {
