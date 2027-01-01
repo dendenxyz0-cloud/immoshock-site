@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cookie Refresher — Immortal Tools</title>
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#2b0e1d">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100dvh;padding:36px 18px;
+  font-family:var(--font-body);color:var(--txt);
+  -webkit-font-smoothing:antialiased;
+}
+.shell{width:100%;max-width:470px;display:flex;flex-direction:column;position:relative;z-index:1}
+
+/* ── header ── */
+.head{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.head-icon{
+  width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center;border-radius:14px;
+  background:linear-gradient(135deg,var(--pink),var(--pinkdeep));
+  box-shadow:0 10px 26px rgba(255,95,146,.42);color:#3a1226;
+}
+.head h1{font-family:var(--font-head);font-weight:800;font-size:22px;letter-spacing:-.2px;line-height:1.1}
+.head h1 .dot{color:var(--pink)}
+.head .sub{font-size:12px;color:var(--dim);font-weight:600;margin-top:3px}
+.head .back{
+  margin-left:auto;font-size:12px;font-weight:600;color:var(--mut);text-decoration:none;
+  border:1px solid var(--line);border-radius:999px;padding:8px 13px;white-space:nowrap;
+  transition:border-color .2s,background .2s;
+}
+.head .back:hover{border-color:var(--line2);background:rgba(255,165,205,.1)}
+
+/* ── cards ── */
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  overflow:hidden;margin-bottom:14px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:var(--shadow);
+}
+.card-head{
+  padding:14px 17px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;
+}
+.card-title{font-size:10.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);font-family:var(--font-body)}
+.card-head .tag{
+  margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.5px;
+  color:var(--pink);background:rgba(255,127,171,.14);border:1px solid rgba(255,127,171,.3);
+  border-radius:999px;padding:4px 10px;font-family:var(--font-body);
+}
+.card-body{padding:16px}
+
+/* ── input ── */
+.input-wrap{position:relative;margin-bottom:12px}
+.input-icon{position:absolute;left:13px;top:13px;color:var(--dim);pointer-events:none;display:flex}
+.cookie-input{
+  width:100%;background:rgba(43,14,29,.45);border:1.5px solid var(--line);border-radius:12px;
+  outline:none;color:var(--txt);font-size:11.5px;font-weight:500;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.2px;
+  padding:12px 14px 12px 40px;min-height:92px;resize:vertical;line-height:1.7;
+  transition:border-color .15s,background .15s,box-shadow .15s;caret-color:var(--pink);
+}
+.cookie-input:focus{border-color:var(--line2);background:rgba(43,14,29,.6);box-shadow:0 0 0 3px rgba(255,127,171,.12)}
+.cookie-input::placeholder{color:var(--dim);font-weight:500;font-family:var(--font-body)}
+
+/* ── toggles ── */
+.toggle-row{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 13px;background:rgba(43,14,29,.35);border:1.5px solid var(--line);
+  border-radius:12px;margin-bottom:10px;cursor:pointer;user-select:none;
+  transition:border-color .15s,background .15s;
+}
+.toggle-row:hover{border-color:var(--line2);background:rgba(43,14,29,.5)}
+.toggle-ic{color:var(--pink);display:flex;flex:0 0 auto}
+.toggle-text{flex:1;min-width:0}
+.toggle-title{display:block;font-size:12.5px;font-weight:700;color:var(--txt)}
+.toggle-desc{display:block;font-size:10.5px;color:var(--dim);font-weight:500;margin-top:3px;line-height:1.45}
+.toggle-switch{
+  width:36px;height:20px;border-radius:99px;background:rgba(43,14,29,.6);
+  border:1.5px solid var(--line);position:relative;flex:0 0 auto;
+  transition:background .18s,border-color .18s;
+}
+.toggle-switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+  background:var(--mut);transition:transform .18s,background .18s;
+}
+.toggle-switch.on{background:linear-gradient(135deg,var(--pink),var(--pinkdeep));border-color:transparent}
+.toggle-switch.on::after{transform:translateX(16px);background:#fff}
+
+/* ── notice ── */
+.notice{
+  display:flex;gap:9px;align-items:flex-start;
+  background:rgba(255,190,143,.08);border:1px solid rgba(255,190,143,.22);
+  border-radius:12px;padding:11px 13px;margin-bottom:12px;
+}
+.notice svg{flex:0 0 auto;color:var(--warn);margin-top:1px}
+.notice p{font-size:10.5px;line-height:1.55;color:var(--mut);font-weight:500}
+.notice strong{color:var(--ice);font-weight:700}
+
+/* ── button ── */
+.run-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
+  background:linear-gradient(135deg,var(--pink),var(--pinkdeep));
+  color:#3a1226;border:none;border-radius:13px;cursor:pointer;
+  font-family:var(--font-head);font-weight:800;font-size:14px;letter-spacing:.8px;
+  padding:14px;transition:transform .15s,box-shadow .15s,filter .15s;
+  box-shadow:0 12px 30px rgba(255,95,146,.35);
+}
+.run-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 38px rgba(255,95,146,.5);filter:brightness(1.05)}
+.run-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.spin{
+  width:15px;height:15px;border:2px solid rgba(58,18,38,.3);border-top-color:#3a1226;
+  border-radius:50%;animation:sp .7s linear infinite;display:none;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── skeleton ── */
+.skel{display:none}
+.skel.show{display:block}
+.skel .card-body{display:flex;flex-direction:column;gap:12px}
+.shimmer{
+  height:14px;border-radius:8px;
+  background:linear-gradient(90deg,rgba(255,165,205,.08) 25%,rgba(255,165,205,.2) 50%,rgba(255,165,205,.08) 75%);
+  background-size:200% 100%;animation:sh 1.2s infinite;
+}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── result ── */
+.res{display:none}
+.res.show{display:block;animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.res-banner{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.banner-icon{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto}
+.banner-icon.ok{background:rgba(111,232,173,.16);color:var(--ok);border:1px solid rgba(111,232,173,.35)}
+.banner-icon.err{background:rgba(255,109,139,.14);color:var(--err);border:1px solid rgba(255,109,139,.35)}
+.banner-title{font-family:var(--font-head);font-weight:800;font-size:14.5px}
+.res.ok-card .banner-title{color:var(--ok)}
+.res.err-card .banner-title{color:var(--err)}
+.banner-sub{font-size:11px;color:var(--dim);font-weight:500;margin-left:auto;text-align:right}
+.res-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+
+.acc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;
+  background:rgba(43,14,29,.4);border:1px solid var(--line)}
+.acc-av{width:52px;height:52px;border-radius:13px;overflow:hidden;flex:0 0 auto;
+  background:rgba(43,14,29,.6);border:1px solid var(--line);
+  display:grid;place-items:center;font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--dim)}
+.acc-av img{width:100%;height:100%;object-fit:cover}
+.acc-info{min-width:0;flex:1}
+.acc-badge{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;letter-spacing:1px;
+  text-transform:uppercase;color:var(--ok);margin-bottom:3px}
+.acc-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.acc-name{font-family:var(--font-head);font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-user{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);margin-top:2px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{background:rgba(43,14,29,.35);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.stat-label{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-val{font-family:var(--font-head);font-size:15.5px;font-weight:800;line-height:1.1;word-break:break-word}
+.stat-val.hi{color:var(--pink)}
+.stat-val .muted{color:var(--dim);font-weight:600;font-size:11px}
+.ok-txt{color:var(--ok)} .no-txt{color:var(--err)} .warn-txt{color:var(--warn)}
+
+.items-row{display:flex;gap:7px;flex-wrap:wrap}
+.item-tag{font-size:10.5px;font-weight:700;padding:5px 11px;border-radius:99px;border:1px solid}
+.item-tag.have{background:rgba(111,232,173,.1);border-color:rgba(111,232,173,.3);color:var(--ok)}
+.item-tag.none{background:rgba(255,255,255,.03);border-color:rgba(255,165,205,.14);color:var(--dim)}
+
+.devices-note{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);font-weight:600;
+  background:rgba(211,174,255,.08);border:1px solid rgba(211,174,255,.2);border-radius:11px;padding:10px 12px}
+.devices-note svg{color:var(--vio);flex:0 0 auto}
+
+.cookie-wrap{display:flex;flex-direction:column;gap:8px}
+.cookie-label{font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px}
+.cookie-label .state{font-size:9px;letter-spacing:.5px;border-radius:999px;padding:3px 9px}
+.state.changed{background:rgba(111,232,173,.12);color:var(--ok);border:1px solid rgba(111,232,173,.3)}
+.state.same{background:rgba(255,190,143,.12);color:var(--warn);border:1px solid rgba(255,190,143,.3)}
+.cookie-out{
+  width:100%;background:rgba(43,14,29,.5);border:1.5px solid var(--line);border-radius:12px;
+  outline:none;color:var(--ice);font-size:10.5px;font-weight:500;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.2px;
+  padding:11px 13px;min-height:86px;resize:vertical;line-height:1.6;
+}
+.copy-btn{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,127,171,.14);border:1px solid rgba(255,127,171,.35);color:var(--pink);
+  font-family:var(--font-body);font-weight:700;font-size:11.5px;
+  border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .15s,transform .15s;
+}
+.copy-btn:hover{background:rgba(255,127,171,.24);transform:translateY(-1px)}
+
+@media (max-width:480px){
+  body{padding:22px 12px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .head .back{display:none}
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:rgba(255,165,205,.25);border-radius:99px}
+.tiny-note{font-size:10.5px;color:var(--dim);opacity:.7;text-align:center;margin-top:2px;position:relative;z-index:1}
+</style>
+<meta property="og:type" content="website"><meta property="og:url" content="https://immortal-tools-x3xu.zai-ai.site/refresher"><meta property="og:title" content="Cookie Refresher — Immortal Tools"><meta property="og:image" content="https://immortal-tools-x3xu.zai-ai.site/.__zcode/logo.png?v=3"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="ZCode"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://immortal-tools-x3xu.zai-ai.site/.__zcode/og.png?v=3"><meta name="twitter:image:alt" content="ZCode"></head>
+<body>
+<div class="bgflow"><b></b><b></b></div>
+<div class="aurora"><i></i><i></i><i></i><i></i></div>
+
+<main class="shell">
+  <header class="head fadein">
+    <span class="head-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg>
+    </span>
+    <div>
+      <h1>Cookie Refresher<span class="dot">.</span></h1>
+      <div class="sub">Immortal Tools · session renewal</div>
+    </div>
+    <a class="back" href="/">← Main Page</a>
+  </header>
+
+  <section class="card fadein" style="animation-delay:.06s">
+    <div class="card-head">
+      <span class="card-title">Session Refresh</span>
+      <span class="tag">.ROBLOSECURITY</span>
+    </div>
+    <div class="card-body">
+      <div class="input-wrap">
+        <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <textarea id="cookieInput" class="cookie-input" placeholder="Paste your .ROBLOSECURITY token… (_|WARNING:-DO-NOT-SHARE-THIS…)" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+
+      <div class="toggle-row" id="rowInfo" role="switch" aria-checked="false" tabindex="0">
+        <span class="toggle-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M5.5 19.5c1-3.4 3.4-5 6.5-5s5.5 1.6 6.5 5"/></svg></span>
+        <span class="toggle-text">
+          <span class="toggle-title">Show account info</span>
+          <span class="toggle-desc">Fetches the full account summary after refresh — robux, RAP, premium, email, 2FA and more.</span>
+        </span>
+        <span class="toggle-switch" id="swInfo"></span>
+      </div>
+
+      <div class="toggle-row" id="rowOut" role="switch" aria-checked="false" tabindex="0">
+        <span class="toggle-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5H6.5v15H14"/><path d="M11 12h9.5"/><path d="m17.5 9 3 3-3 3"/></svg></span>
+        <span class="toggle-text">
+          <span class="toggle-title">Log out all devices</span>
+          <span class="toggle-desc">Expiring the old cookie everywhere, then giving you one usable fresh cookie.</span>
+        </span>
+        <span class="toggle-switch" id="swOut"></span>
+      </div>
+
+      <button class="run-btn" id="runBtn">
+        <span class="spin" id="sp"></span>
+        <svg id="btnArrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        <span id="btnTxt">REFRESH COOKIE</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card skel" id="skeletonCard">
+    <div class="card-head"><span class="card-title">Working…</span></div>
+    <div class="card-body">
+      <div class="shimmer" style="width:55%"></div>
+      <div class="shimmer" style="width:90%"></div>
+      <div class="shimmer" style="width:70%"></div>
+      <div class="shimmer" style="width:85%"></div>
+    </div>
+  </section>
+
+  <section class="card res" id="resultCard">
+    <div class="res-banner">
+      <span class="banner-icon" id="bannerIcon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" id="bannerSvg"></svg>
+      </span>
+      <span class="banner-title" id="bannerTitle"></span>
+      <span class="banner-sub" id="bannerSub"></span>
+    </div>
+    <div class="res-body" id="resBody"></div>
+  </section>
+</main>
+
+<script>
+var _showInfo = false;
+var _logoutAll = false;
+
+function tog(which) {
+  if (which === "info") {
+    _showInfo = !_showInfo;
+    document.getElementById("swInfo").classList.toggle("on", _showInfo);
+    document.getElementById("rowInfo").setAttribute("aria-checked", String(_showInfo));
+  } else {
+    _logoutAll = !_logoutAll;
+    document.getElementById("swOut").classList.toggle("on", _logoutAll);
+    document.getElementById("rowOut").setAttribute("aria-checked", String(_logoutAll));
+  }
+}
+document.getElementById("rowInfo").addEventListener("click", function () { tog("info"); });
+document.getElementById("rowOut").addEventListener("click", function () { tog("out"); });
+["rowInfo", "rowOut"].forEach(function (id) {
+  document.getElementById(id).addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(id === "rowInfo" ? "info" : "out"); }
+  });
+});
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function fmt(n) { return typeof n === "number" ? n.toLocaleString("en-US") : "—"; }
+
+function doRefresh() {
+  var cookie = document.getElementById("cookieInput").value.trim();
+  if (!cookie) { document.getElementById("cookieInput").focus(); return; }
+
+  document.getElementById("resultCard").className = "card res";
+  document.getElementById("skeletonCard").classList.add("show");
+  var btn = document.getElementById("runBtn");
+  btn.disabled = true;
+  document.getElementById("sp").style.display = "block";
+  document.getElementById("btnArrow").style.display = "none";
+  document.getElementById("btnTxt").textContent = "REFRESHING…";
+
+  fetch("/api/refresh", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "refresh",
+      cookie: cookie,
+      show_info: _showInfo ? 1 : 0,
+      logout_all: _logoutAll ? 1 : 0
+    })
+  })
+    .then(function (r) { return r.json(); })
+    .then(onResult)
+    .catch(function (e) { onResult({ success: false, message: e.message || "Network error." }); });
+}
+
+function resetBtn() {
+  var btn = document.getElementById("runBtn");
+  btn.disabled = false;
+  document.getElementById("sp").style.display = "none";
+  document.getElementById("btnArrow").style.display = "";
+  document.getElementById("btnTxt").textContent = "REFRESH COOKIE";
+}
+
+function onResult(d) {
+  if (d && d.banned) {
+    document.body.innerHTML = '<div style="min-height:100dvh;display:grid;place-items:center;text-align:center;font-family:var(--font-body)"><div><h1 style="font-family:var(--font-head);color:var(--err)">You are banned</h1><p style="color:var(--mut)">Your account has been banned by an admin.</p></div></div>';
+    return;
+  }
+  document.getElementById("skeletonCard").classList.remove("show");
+  resetBtn();
+  var rc = document.getElementById("resultCard");
+  var ok = d.success === true;
+  rc.className = "card res show " + (ok ? "ok-card" : "err-card");
+  document.getElementById("bannerIcon").className = "banner-icon " + (ok ? "ok" : "err");
+  document.getElementById("bannerSvg").innerHTML = ok
+    ? '<polyline points="20 6 9 17 4 12"/>'
+    : '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+  document.getElementById("bannerTitle").textContent = ok ? "Refresh Successful" : "Refresh Failed";
+  document.getElementById("bannerSub").textContent = d.message || (ok ? "Session renewed." : "Something went wrong.");
+
+  var body = document.getElementById("resBody");
+  if (!ok) {
+    body.innerHTML = '<div class="devices-note" style="border-color:rgba(255,109,139,.3);background:rgba(255,109,139,.08)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--err)"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>' + esc(d.message || "Unknown error.") + "</div>";
+    return;
+  }
+
+  var d = d.data || {};
+  var fa = d.fullAccount;
+  var h = "";
+
+  /* account row */
+  h += '<div class="acc"><span class="acc-av" id="accAv">' + esc((d.username || "U").charAt(0).toUpperCase()) + "</span>" +
+    '<span class="acc-info"><span class="acc-badge"><span class="acc-badge-dot"></span>Fresh session</span>' +
+    '<div class="acc-name">' + esc(d.displayName || d.username || "—") + "</div>" +
+    '<div class="acc-user">@' + esc(d.username || "—") + " · #" + esc(d.userId || "—") + "</div></span></div>";
+
+  /* devices note */
+  if (d.loggedOutAll) {
+    var msg = d.oldSessionExpired === "yes" ? "Old cookie logged out everywhere ✓"
+      : d.oldSessionExpired === "already" ? "Old cookie already expired"
+      : "Old cookie expiry attempted";
+    msg += d.sessionsRemaining !== null ? " · " + d.sessionsRemaining + " active session" + (d.sessionsRemaining === 1 ? "" : "s") + " left" : "";
+    h += '<div class="devices-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>' + esc(msg) + "</div>";
+  } else if (d.sessionsRemaining !== null) {
+    h += '<div class="devices-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>' + d.sessionsRemaining + " active session" + (d.sessionsRemaining === 1 ? "" : "s") + " on this account</div>";
+  }
+
+  /* stats */
+  if (fa) {
+    var premiumTxt = fa.hasPremium
+      ? esc(fa.premiumTier) + (fa.hasRobloxPlus ? ' <span class="muted">· Plus ✓</span>' : "")
+      : '<span class="no-txt">No</span>';
+    var stats = [
+      ["Robux / Pending", (fa.robux !== null ? fmt(fa.robux) : "—") + ' <span class="muted">/ ' + (fa.pendingRobux !== null ? fmt(fa.pendingRobux) : "—") + "</span>", true],
+      ["RAP / Limiteds", fmt(fa.rap) + ' <span class="muted">/ ' + fmt(fa.limiteds) + "</span>", true],
+      ["Credit", fa.credit !== null ? (fa.creditCurrency === "R$" ? "R$ " : "$ ") + fmt(fa.credit) : "—", false],
+      ["Spent (1y)", fa.spent1y !== null ? fmt(fa.spent1y) + ' <span class="muted">R$</span>' : "—", false],
+      ["Premium", premiumTxt, false],
+      ["Age Bracket", esc(fa.ageBracket || "—") + (fa.ageVerified && fa.ageVerified !== "Not verified" ? ' <span class="muted">ID ✓</span>' : ""), false],
+      ["Email", esc(fa.emailDisplay || "—"), false],
+      ["2FA", fa.has2FA === "ENABLED" ? '<span class="ok-txt">ENABLED</span>' : '<span class="no-txt">DISABLED</span>', false],
+      ["Voice Chat", fa.voiceChat ? (fa.voiceVerified ? '<span class="ok-txt">ON · VER</span>' : '<span class="ok-txt">ON</span>') : '<span class="no-txt">OFF</span>', false],
+      ["Account Age", fmt(fa.ageDays) + ' <span class="muted">d (~' + Math.floor((fa.ageDays || 0) / 365) + "y)</span>", false],
+      ["Game Visits", fmt(fa.gameVisits), false],
+      ["Billing", fa.hasBilling ? '<span class="ok-txt">ON FILE</span>' : '<span class="muted">NONE</span>', false],
+    ];
+    h += '<div class="stats">' + stats.map(function (s) {
+      return '<div class="stat-box"><div class="stat-label">' + s[0] + '</div><div class="stat-val' + (s[2] ? " hi" : "") + '">' + s[1] + "</div></div>";
+    }).join("") + "</div>";
+
+    var item = function (name, have) {
+      return '<span class="item-tag ' + (have ? "have" : "none") + '">' + name + (have ? " ✓" : " ✗") + "</span>";
+    };
+    h += '<div class="items-row">' +
+      item("Deathspeaker", fa.deathspeaker) + item("Deathwalker", fa.deathwalker) +
+      item("Headless", fa.headless) + item("Valkyrie", fa.valkyrie) + "</div>";
+  }
+
+  /* cookie out */
+  h += '<div class="cookie-wrap"><div class="cookie-label">New cookie <span class="state ' + (d.isDifferent ? "changed" : "same") + '">' + (d.isDifferent ? "CHANGED" : "UNCHANGED") + "</span></div>" +
+    '<textarea class="cookie-out" id="cookieOut" readonly spellcheck="false"></textarea>' +
+    '<button class="copy-btn" id="copyBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>COPY COOKIE</button></div>';
+
+  body.innerHTML = h;
+
+  document.getElementById("cookieOut").value = d.newCookie || "";
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var b = this;
+    navigator.clipboard.writeText(document.getElementById("cookieOut").value).then(function () {
+      b.firstChild.nextSibling; /* noop */
+      b.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>COPIED';
+      setTimeout(function () {
+        b.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>COPY COOKIE';
+      }, 1600);
+    });
+  });
+
+  /* avatar image (fills in over the letter) */
+  if (d.avatarUrl) {
+    var img = new Image();
+    img.onload = function () {
+      var av = document.getElementById("accAv");
+      if (av) { av.textContent = ""; av.appendChild(img); img.className = ""; }
+    };
+    img.src = d.avatarUrl;
+  }
+}
+
+document.getElementById("runBtn").addEventListener("click", doRefresh);
+document.getElementById("cookieInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) doRefresh();
+});
+
+/* falling sakura petals — same effect as the rest of the site */
+(function () {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var c = document.createElement("canvas");
+  c.id = "petals";
+  c.style.cssText = "position:fixed;inset:0;z-index:0;pointer-events:none";
+  document.body.appendChild(c);
+  var ctx = c.getContext("2d");
+  var HUES = ["#ffb9d4", "#ff9fc0", "#ffcfe0", "#ff8fb7", "#ffe1ec"];
+  var W, H, petals;
+  var mk = function () {
+    W = c.width = innerWidth * devicePixelRatio;
+    H = c.height = innerHeight * devicePixelRatio;
+    c.style.width = innerWidth + "px";
+    c.style.height = innerHeight + "px";
+    var n = Math.min(64, Math.round(innerWidth / 20));
+    petals = Array.from({ length: n }, function () {
+      return {
+        x: Math.random() * W, y: Math.random() * H,
+        r: (Math.random() * 5.2 + 2.6) * devicePixelRatio,
+        s: (Math.random() * 0.75 + 0.3) * devicePixelRatio,
+        o: Math.random() * 0.5 + 0.3,
+        w: Math.random() * 2 * Math.PI,
+        wv: Math.random() * 0.012 + 0.006,
+        rot: Math.random() * 2 * Math.PI,
+        rs: (Math.random() - 0.5) * 0.02,
+        col: HUES[(Math.random() * HUES.length) | 0]
+      };
+    });
+  };
+  mk();
+  addEventListener("resize", mk);
+  var run = true;
+  document.addEventListener("visibilitychange", function () { run = !document.hidden; });
+  var petal = function (p) {
+    var r = p.r;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(r * 0.62, -r * 0.55, r * 0.78, r * 0.02);
+    ctx.quadraticCurveTo(r * 0.72, r * 0.6, 0, r);
+    ctx.quadraticCurveTo(-r * 0.72, r * 0.6, -r * 0.78, r * 0.02);
+    ctx.quadraticCurveTo(-r * 0.62, -r * 0.55, 0, -r);
+    ctx.closePath();
+  };
+  (function tick() {
+    if (run) {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < petals.length; i++) {
+        var p = petals[i];
+        p.y += p.s; p.w += p.wv; p.rot += p.rs;
+        p.x += Math.sin(p.w) * 0.55 * devicePixelRatio;
+        if (p.y > H + p.r * 2) { p.y = -p.r * 2; p.x = Math.random() * W; }
+        if (p.x > W + p.r * 2) p.x = -p.r;
+        if (p.x < -p.r * 2) p.x = W + p.r;
+        ctx.save();
+        ctx.globalAlpha = p.o;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.col;
+        petal(p);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+<script src="/.__zcode/zcode-site.js" defer data-brand="zai"></script></body>
+</html>

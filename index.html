@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idominus — Main Page</title>
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<meta name="theme-color" content="#2b0e1d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Idominus — Main Page">
+<style>
+  [hidden] { display: none !important; }
+  /* ---------- topbar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px clamp(14px, 3vw, 24px);
+    background: rgba(43, 14, 29, .55);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; position: relative; }
+  .brand-logo {
+    width: 44px; height: 44px; flex: 0 0 auto;
+    display: grid; place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #ff8fb7, #ff5f92);
+    box-shadow: 0 8px 22px rgba(255, 95, 146, .4);
+    color: #3a1226;
+  }
+  .brand-name {
+    font-family: var(--font-head); font-weight: 800; font-size: 21px;
+    background: linear-gradient(90deg, #ffffff 30%, #ffc2da);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .icon-btn {
+    width: 44px; height: 44px; flex: 0 0 auto;
+    display: grid; place-items: center;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(255, 165, 205, .08); color: var(--txt);
+    cursor: pointer; transition: background .2s ease, border-color .2s ease;
+  }
+  .icon-btn:hover, .icon-btn:focus-visible { background: rgba(255, 165, 205, .16); border-color: var(--line2); outline: none; }
+  .menu {
+    position: absolute; top: calc(100% + 10px); left: 0; min-width: 190px;
+    background: var(--panel2); border: 1px solid var(--line2); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 8px; z-index: 40;
+  }
+  .menu a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 10px;
+    color: var(--txt); text-decoration: none;
+    font-family: var(--font-head); font-weight: 600; font-size: 14.5px;
+  }
+  .menu a:hover, .menu a:focus-visible { background: rgba(255, 127, 171, .16); outline: none; }
+  .menu a svg { color: var(--pink); }
+  .tb-right { display: flex; align-items: center; gap: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255, 165, 205, .08);
+    font-family: var(--font-body); font-weight: 600; font-size: 13.5px; color: var(--txt);
+    white-space: nowrap; text-decoration: none;
+  }
+  .chip svg { color: var(--pink); flex: 0 0 auto; }
+  .chip .av {
+    width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+    background: linear-gradient(135deg, var(--pink), var(--pinkdeep));
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800; color: #3a1226; overflow: hidden;
+  }
+  .chip .av img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- content ---------- */
+  .content { max-width: 1080px; margin: 0 auto; padding: 10px clamp(14px, 4vw, 34px) 70px; position: relative; z-index: 1; }
+  .page-h {
+    font-family: var(--font-head); font-weight: 800;
+    font-size: clamp(30px, 5vw, 44px);
+    margin: 26px 0 26px; letter-spacing: .01em;
+  }
+  .page-h .grad {
+    background: linear-gradient(90deg, #ff7fab, #d3aeff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sect-label {
+    display: flex; align-items: center; gap: 14px;
+    font-family: var(--font-body); font-weight: 800; font-size: 12.5px;
+    letter-spacing: .2em; color: var(--mut);
+    margin: 30px 0 16px;
+  }
+  .sect-label i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line2), transparent); }
+
+  /* generator cards */
+  .gens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .gen-card {
+    display: block; border-radius: 18px; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--line);
+    text-decoration: none; color: var(--txt);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gen-card img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+  .gen-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 17px;
+    font-family: var(--font-head); font-weight: 600; font-size: 17px;
+    background: rgba(43, 14, 29, .35);
+  }
+  .gen-foot svg { color: var(--pink); transition: transform .22s ease; }
+  .gen-card:hover, .gen-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: var(--line2);
+    box-shadow: 0 18px 44px rgba(46, 6, 26, .55), 0 0 30px rgba(255, 127, 171, .18);
+    outline: none;
+  }
+  .gen-card:hover .gen-foot svg { transform: translateX(3px); }
+
+  /* server buttons */
+  .servs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .serv-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px; border-radius: 16px;
+    background: rgba(93, 30, 62, .32); border: 1px solid var(--line);
+    color: var(--txt); text-decoration: none;
+    font-family: var(--font-head); font-weight: 600; font-size: 15.5px;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .serv-ic {
+    width: 42px; height: 42px; flex: 0 0 auto;
+    display: grid; place-items: center; border-radius: 12px;
+    background: rgba(43, 14, 29, .5); border: 1px solid var(--line);
+    color: var(--pink);
+  }
+  .serv-ic.discord { color: #c9d2f0; }
+  .serv-btn:hover, .serv-btn:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--line2);
+    background: rgba(93, 30, 62, .48);
+    box-shadow: 0 12px 30px rgba(46, 6, 26, .5);
+    outline: none;
+  }
+
+  /* ---------- gate (first-visit username popup) ---------- */
+  .gate {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(26, 8, 18, .72);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 18px;
+  }
+  .gate[hidden] { display: none; }
+  .gate-card {
+    width: 100%; max-width: 400px;
+    background: var(--panel2); border: 1px solid var(--line2); border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 30px 26px; text-align: center;
+    animation: gatein .3s ease;
+  }
+  @keyframes gatein { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+  .gate-logo {
+    width: 58px; height: 58px; margin: 0 auto 14px;
+    display: grid; place-items: center; border-radius: 17px;
+    background: linear-gradient(135deg, var(--pink), var(--pinkdeep));
+    box-shadow: 0 12px 30px rgba(255, 95, 146, .45); color: #3a1226;
+  }
+  .gate-card h2 { font-family: var(--font-head); font-weight: 800; font-size: 21px; }
+  .gate-card h2 .dot { color: var(--pink); }
+  .gate-card p { font-size: 13px; color: var(--mut); margin: 8px 0 18px; line-height: 1.55; }
+  .gate-input {
+    width: 100%; background: rgba(43, 14, 29, .5); border: 1.5px solid var(--line);
+    border-radius: 12px; outline: none; color: var(--txt);
+    font-family: var(--font-body); font-weight: 600; font-size: 15px;
+    padding: 13px 15px; text-align: center;
+    transition: border-color .15s, box-shadow .15s; caret-color: var(--pink);
+  }
+  .gate-input:focus { border-color: var(--line2); box-shadow: 0 0 0 3px rgba(255, 127, 171, .14); }
+  .gate-err { min-height: 18px; font-size: 12px; font-weight: 600; color: var(--err); margin: 10px 0 4px; }
+  .gate-btn {
+    width: 100%; background: linear-gradient(135deg, var(--pink), var(--pinkdeep));
+    color: #3a1226; border: none; border-radius: 12px; cursor: pointer;
+    font-family: var(--font-head); font-weight: 800; font-size: 15px; letter-spacing: .4px;
+    padding: 13px; transition: transform .15s, box-shadow .15s, filter .15s;
+    box-shadow: 0 12px 30px rgba(255, 95, 146, .35);
+  }
+  .gate-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
+  .gate-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  /* banned overlay */
+  .banned-card { max-width: 380px; }
+  .banned-card .gate-logo { background: linear-gradient(135deg, #ff6d8b, #b3123a); }
+  .banned-card h2 { color: var(--err); }
+
+  /* ---------- leaderboard slide-in drawer ---------- */
+  .drawer { position: fixed; inset: 0; z-index: 90; }
+  .drawer-bg { position: absolute; inset: 0; background: rgba(26, 8, 18, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s; }
+  .drawer.open .drawer-bg { opacity: 1; }
+  .drawer-panel {
+    position: absolute; top: 0; right: 0; height: 100dvh; width: min(400px, 94vw);
+    background: var(--panel2); border-left: 1px solid var(--line2);
+    box-shadow: var(--shadow); display: flex; flex-direction: column;
+    transform: translateX(103%); transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+  }
+  .drawer.open .drawer-panel { transform: none; }
+  .drawer-head { display: flex; align-items: center; gap: 11px; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+  .drawer-head .hicon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg, var(--pink), var(--pinkdeep)); color: #3a1226; flex: 0 0 auto; }
+  .drawer-head h3 { font-family: var(--font-head); font-weight: 800; font-size: 18px; line-height: 1.1; }
+  .drawer-head h3 .dot { color: var(--pink); }
+  .drawer-sub { font-size: 11px; color: var(--dim); font-weight: 600; margin-top: 2px; }
+  .drawer-close { margin-left: auto; background: none; border: none; color: var(--mut); font-size: 18px; cursor: pointer; padding: 7px 11px; border-radius: 10px; }
+  .drawer-close:hover { background: rgba(255, 165, 205, .12); color: var(--txt); }
+  .drawer-list { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+  .lbrow { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 13px; background: rgba(43, 14, 29, .4); border: 1px solid var(--line); }
+  .lbrow .rk { width: 26px; height: 26px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 9px; background: rgba(43,14,29,.5); border: 1px solid var(--line); font-family: var(--font-head); font-weight: 800; font-size: 12px; color: var(--mut); }
+  .lbrow .rk.g1 { background: linear-gradient(135deg, #ffd76e, #ffb02e); color: #3a1226; border-color: transparent; }
+  .lbrow .rk.g2 { background: linear-gradient(135deg, #e8e6f5, #b9b4d4); color: #2c2440; border-color: transparent; }
+  .lbrow .rk.g3 { background: linear-gradient(135deg, #ffb08c, #e07b54); color: #3a1226; border-color: transparent; }
+  .lbrow .av { width: 34px; height: 34px; flex: 0 0 auto; border-radius: 10px; overflow: hidden; background: rgba(43, 14, 29, .55); border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--font-head); font-weight: 800; font-size: 13px; color: var(--dim); }
+  .lbrow .av img { width: 100%; height: 100%; object-fit: cover; }
+  .lbrow .who { flex: 1; min-width: 0; }
+  .lbrow .who .n { font-family: var(--font-head); font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lbrow .who .d { font-size: 10px; color: var(--dim); font-weight: 600; }
+  .lbrow .nums { text-align: right; flex: 0 0 auto; }
+  .lbrow .nums .v { font-family: var(--font-head); font-weight: 800; font-size: 13px; color: var(--pink); }
+  .lbrow .nums .t { font-size: 10px; color: var(--mut); font-weight: 600; }
+  .lbrow .tagx { font-size: 8px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; border-radius: 999px; padding: 2px 7px; background: rgba(255,127,171,.16); color: var(--pink); border: 1px solid rgba(255,127,171,.4); margin-left: 6px; }
+  .drawer-foot { display: block; text-align: center; padding: 13px; border-top: 1px solid var(--line); color: var(--pink); font-weight: 700; font-size: 13px; text-decoration: none; }
+  .drawer-foot:hover { background: rgba(255, 127, 171, .08); }
+  .drawer-empty { text-align: center; color: var(--dim); font-weight: 600; font-size: 12.5px; padding: 26px 0; }
+
+  @media (max-width: 860px) {
+    .gens, .servs { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .gens, .servs { grid-template-columns: 1fr; }
+    .chip .chip-txt { display: none; }
+    .chip { padding: 8px 11px; }
+    .brand-name { display: none; }
+  }
+</style>
+<meta property="og:url" content="https://immortal-tools-x3xu.zai-ai.site/"><meta property="og:image" content="https://immortal-tools-x3xu.zai-ai.site/.__zcode/logo.png?v=3"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="ZCode"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://immortal-tools-x3xu.zai-ai.site/.__zcode/og.png?v=3"><meta name="twitter:image:alt" content="ZCode"></head>
+<body>
+<div class="bgflow"><b></b><b></b></div>
+<div class="aurora"><i></i><i></i><i></i><i></i></div>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 3.4c1 2.3 2.4 3.4 4.7 3.6-1 2.1-.9 3.8.4 5.7-2.3.4-3.6 1.5-4.4 3.7h-1.4c-.8-2.2-2.1-3.3-4.4-3.7 1.3-1.9 1.4-3.6.4-5.7 2.3-.2 3.7-1.3 4.7-3.6z"/><circle cx="12" cy="10.6" r="1.6"/></svg>
+    </span>
+    <span class="brand-name">Idominus</span>
+    <button class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="menu" id="menu" hidden>
+      <a href="/"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg>Main Page</a>
+      <a href="/tools"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>Immortal Tools</a>
+      <a href="/refresher"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg>Refresher</a>
+    </nav>
+  </div>
+</header>
+
+<main class="content">
+  <h1 class="page-h fadein">Main <span class="grad">Page</span></h1>
+
+  <section class="fadein" style="animation-delay:.06s">
+    <div class="sect-label">GENERATORS<i></i></div>
+    <div class="gens">
+      <a class="gen-card" href="https://immortal.st/?code=ODE1NTg0MjE2NTg1MTIyNjMxMA==" target="_blank" rel="noopener">
+        <img src="/assets/immortal.jpg" alt="Immortal generator">
+        <span class="gen-foot"><span>Immortal</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></span>
+      </a>
+      <a class="gen-card" href="https://shockify.st/?code=ODE1NTg0MjE2NTg1MTIyNjMxMA==" target="_blank" rel="noopener">
+        <img src="/assets/shockify.jpg" alt="Shockify generator">
+        <span class="gen-foot"><span>Shockify</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></span>
+      </a>
+      <a class="gen-card" href="https://app.beamers.si/u/SVipSplunk" target="_blank" rel="noopener">
+        <img src="/assets/splunk.jpg" alt="Splunk generator">
+        <span class="gen-foot"><span>Splunk</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="fadein" style="animation-delay:.12s">
+    <div class="sect-label">SERVERS<i></i></div>
+    <div class="servs">
+      <a class="serv-btn" href="https://t.me/immorst/" target="_blank" rel="noopener">
+        <span class="serv-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4.5 3.5 11l6 2.2L12 20l3-5.5z"/><path d="M21 4.5 9.5 13.2"/></svg></span>
+        Telegram
+      </a>
+      <a class="serv-btn" href="https://discord.gg/XUVuTrWMHW" target="_blank" rel="noopener">
+        <span class="serv-ic discord"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg></span>
+        Methods
+      </a>
+      <a class="serv-btn" href="https://discord.gg/S9mdKWep8A" target="_blank" rel="noopener">
+        <span class="serv-ic discord"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg></span>
+        Tutorials
+      </a>
+    </div>
+  </section>
+</main>
+
+<script>
+/* hamburger menu */
+(() => {
+  const btn = document.getElementById("menuBtn");
+  const menu = document.getElementById("menu");
+  const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();
+
+/* falling sakura petals — same effect as the original site */
+(() => {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas");
+  c.id = "petals";
+  c.style.cssText = "position:fixed;inset:0;z-index:2;pointer-events:none";
+  document.body.appendChild(c);
+  const ctx = c.getContext("2d");
+  const HUES = ["#ffb9d4", "#ff9fc0", "#ffcfe0", "#ff8fb7", "#ffe1ec"];
+  let W, H, petals;
+  const mk = () => {
+    W = c.width = innerWidth * devicePixelRatio;
+    H = c.height = innerHeight * devicePixelRatio;
+    c.style.width = innerWidth + "px";
+    c.style.height = innerHeight + "px";
+    const n = Math.min(64, Math.round(innerWidth / 20));
+    petals = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: (Math.random() * 5.2 + 2.6) * devicePixelRatio,
+      s: (Math.random() * 0.75 + 0.3) * devicePixelRatio,
+      o: Math.random() * 0.5 + 0.3,
+      w: Math.random() * 2 * Math.PI,
+      wv: Math.random() * 0.012 + 0.006,
+      rot: Math.random() * 2 * Math.PI,
+      rs: (Math.random() - 0.5) * 0.02,
+      col: HUES[(Math.random() * HUES.length) | 0],
+    }));
+  };
+  mk();
+  addEventListener("resize", mk);
+  let run = true;
+  document.addEventListener("visibilitychange", () => { run = !document.hidden; });
+  const petal = (p) => {
+    const r = p.r;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(r * 0.62, -r * 0.55, r * 0.78, r * 0.02);
+    ctx.quadraticCurveTo(r * 0.72, r * 0.6, 0, r);
+    ctx.quadraticCurveTo(-r * 0.72, r * 0.6, -r * 0.78, r * 0.02);
+    ctx.quadraticCurveTo(-r * 0.62, -r * 0.55, 0, -r);
+    ctx.closePath();
+  };
+  (function tick() {
+    if (run) {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of petals) {
+        p.y += p.s; p.w += p.wv; p.rot += p.rs;
+        p.x += Math.sin(p.w) * 0.55 * devicePixelRatio;
+        if (p.y > H + p.r * 2) { p.y = -p.r * 2; p.x = Math.random() * W; }
+        if (p.x > W + p.r * 2) p.x = -p.r;
+        if (p.x < -p.r * 2) p.x = W + p.r;
+        ctx.save();
+        ctx.globalAlpha = p.o;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.col;
+        petal(p);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+<script src="/.__zcode/zcode-site.js" defer data-brand="zai"></script></body>
+</html>
